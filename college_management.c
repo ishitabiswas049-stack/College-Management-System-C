@@ -1,5 +1,6 @@
 	#include<stdio.h>
 	#include<string.h>
+	#include <stdlib.h>
 	
 	struct Student {
 		char name [100];
@@ -21,19 +22,19 @@
 	char role[100];
 	};
 	
-	void addStudent(struct Student students[], int *count);
+	void addStudent(struct Student **students, int *count);
 	void showStudents (struct Student students[], int count);
-	void addTeacher(struct Teacher Teachers[],int *count);
+	void addTeacher(struct Teacher **Teachers,int *count);
 	void showTeachers(struct Teacher Teachers[],int count);
-	void addStaff(struct Staff staff[],int *count);
+	void addStaff(struct Staff **staff,int *count);
 	void showStaff(struct Staff staff[],int count);
 	int main()
 	{
-		struct Student Students[100];
+    	struct Student *Students = NULL;
 		int Count = 0;
-		struct Teacher Teachers[100];
+		struct Teacher *Teachers = NULL;
 		int tCount = 0;
-		struct Staff Staffs[100];
+		struct Staff *Staffs = NULL;
 		int sCount = 0;
 		int choice;
 		
@@ -43,24 +44,27 @@
 		    scanf("%d", &choice);
 		    switch(choice)
 		    {case 1:
-			 addStudent(Students, &Count); 
+			 addStudent(&Students, &Count);
 			 break;
 			 case 2:
 			 showStudents(Students, Count);
 			 break;
 			 case 3:
-			 addTeacher(Teachers, &tCount);
+			 addTeacher(&Teachers, &tCount);	
 			 break;
 			 case 4: 
 			 showTeachers(Teachers, tCount);
 			 break;
 			 case 5:
-			 addStaff(Staffs, &sCount);
+			 addStaff(&Staffs, &sCount);
 			 break;
 			 case 6:
 			 showStaff(Staffs, sCount);
 			 break;
 			 case 7:
+			 	free(Students);
+                free(Teachers);
+                free(Staffs);
 			 return 0;
 			 default:
 		    printf("Invalid Choice!\n");
@@ -70,22 +74,23 @@
 			}
 	
 		}
-	    void addStudent(struct Student students[], int *count)
+	    void addStudent(struct Student **students, int *count)
 	{
 		int id =*count;
+		*students = (struct Student*) realloc(*students, (*count + 1) * sizeof(struct Student));
 		printf("Enter Student Name:\n");
-		scanf(" %[^\n]",students[id].name);
+		scanf(" %[^\n]",(*students)[id].name);
 		printf("Enter Roll Number:\n");
-		scanf("%d",&students[id].roll);
+		scanf("%d",&(*students)[id].roll);
 		printf("Enter CGPA:\n");
-		scanf("%f",&students[id].cgpa);
+		scanf("%f",&(*students)[id].cgpa);
 		printf("Enter Attendance:\n");
-		scanf("%f",&students[id].attendance);
+		scanf("%f",&(*students)[id].attendance);
 		
 		(*count)++;
 		
 		FILE *fptr = fopen("Students.txt", "a");
-		fprintf(fptr, "%s | %d | %.2f | %.2f\n", students[id].name, students[id].roll, students[id].cgpa, students[id].attendance);
+		fprintf(fptr, "%s | %d | %.2f | %.2f\n", (*students)[id].name, (*students)[id].roll, (*students)[id].cgpa, (*students)[id].attendance);
 		fclose(fptr);
 	}
 	void showStudents (struct Student students[], int count)
@@ -103,22 +108,24 @@
 	    }
 	    fclose(fptr);
 	}
-	void addTeacher(struct Teacher Teachers[],int *count)
+	void addTeacher(struct Teacher **Teachers,int *count)
 	{
+		
 		int id =*count;
+		*Teachers = (struct Teacher*) realloc(*Teachers, (*count + 1) * sizeof(struct Teacher));
 		printf("Enter Teachers Name:\n");
-		scanf(" %[^\n]",Teachers[id].name);
+		scanf(" %[^\n]",(*Teachers)[id].name);
 		printf("Enter Teachers id:\n");
-		scanf(" %d",&Teachers[id].id);
+		scanf(" %d",&(*Teachers)[id].id);
 		printf("Enter Teachers Subject:\n");
-		scanf(" %[^\n]",Teachers[id].subject);
+		scanf(" %[^\n]",(*Teachers)[id].subject);
 		printf("Enter Salary:\n");
-		scanf("%f",&Teachers[id].salary);
+		scanf("%f",&(*Teachers)[id].salary);
 		
 		(*count)++;
 		
 	    FILE *fptr = fopen("Teachers.txt", "a");
-	    fprintf(fptr, "%s | %d | %s | %.2f\n", Teachers[id].name, Teachers[id].id, Teachers[id].subject, Teachers[id].salary);
+	    fprintf(fptr, "%s | %d | %s | %.2f\n", (*Teachers)[id].name, (*Teachers)[id].id, (*Teachers)[id].subject, (*Teachers)[id].salary);
 	    fclose(fptr);
 	}
 	void showTeachers(struct Teacher Teachers[],int count)
@@ -137,20 +144,21 @@
 	    }
 	    fclose(fptr);
 	}
-	void addStaff(struct Staff staff[],int *count)
+	void addStaff(struct Staff **staff,int *count)
 	{
 		int id =*count;
+		*staff = (struct Staff*) realloc(*staff, (*count + 1) * sizeof(struct Staff));
 		printf("Enter Staff Name:\n");
-		scanf(" %[^\n]",staff[id].name);
+		scanf(" %[^\n]",(*staff)[id].name);
 		printf("Enter Staff id:\n");
-		scanf(" %d",&staff[id].id);
+		scanf(" %d",&(*staff)[id].id);
 		printf("Enter Role:\n");
-		scanf(" %[^\n]",staff[id].role);
+		scanf(" %[^\n]",(*staff)[id].role);
 		
 		(*count)++;
 		
 	    FILE *fptr = fopen("Staff.txt", "a");
-	    fprintf(fptr, "%s | %d | %s\n", staff[id].name, staff[id].id, staff[id].role);
+	    fprintf(fptr, "%s | %d | %s\n", (*staff)[id].name, (*staff)[id].id, (*staff)[id].role);
 	    fclose(fptr);
 		
 	}
